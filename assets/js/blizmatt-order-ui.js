@@ -91,6 +91,22 @@
         hiddenContactForm.elements.phone.value = ph;
         hiddenContactForm.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
       }
+      if (window.GX_PIXEL && window.GX_PIXEL.track) {
+        var basePrice = (C.razorpay && C.razorpay.amountPaise ? C.razorpay.amountPaise / 100 : 499);
+        window.GX_PIXEL.track("Lead", {
+          content_name: (C.brand && C.brand.fullName) || "GrowthX Tech AI Video Studio",
+          value: basePrice,
+          currency: "INR"
+        });
+        window.GX_PIXEL.track("InitiateCheckout", {
+          content_name: (C.brand && C.brand.fullName) || "GrowthX Tech AI Video Studio",
+          content_ids: ["ai-video-studio"],
+          content_type: "product",
+          num_items: 1,
+          value: basePrice,
+          currency: "INR"
+        });
+      }
       goToStep(2);
     });
   }

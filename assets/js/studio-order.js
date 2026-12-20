@@ -186,6 +186,15 @@
     busy(true, "Opening Razorpay…");
     var data = contact;
     var phoneFormatted = "+91" + String(data.phone || "").replace(/^\+?91/, "");
+    if (window.GX_PIXEL && window.GX_PIXEL.track) {
+      window.GX_PIXEL.track("AddPaymentInfo", {
+        content_name: (C.brand && C.brand.fullName) || "GrowthX Tech AI Video Studio",
+        content_ids: ["ai-video-studio"],
+        content_type: "product",
+        value: Math.round(currentPaise / 100),
+        currency: CURRENCY
+      });
+    }
 
     loadScript(C.razorpayScript || "https://checkout.razorpay.com/v1/checkout.js")
       .then(function () {
@@ -247,7 +256,8 @@
                 email: data.email,
                 phone: phoneFormatted,
                 paymentId: (resp && resp.razorpay_payment_id) || ("pay_" + Date.now().toString(36)),
-                amountDisplay: currentDisplay
+                amountDisplay: currentDisplay,
+                amountRupees: Math.round(currentPaise / 100)
               });
             },
             modal: {
@@ -266,21 +276,44 @@
         });
       })
       .then(function (result) {
+        var msg = "Hi GrowthX Tech! I just completed payment for AI Video Studio.\nName: " +
+          result.name + "\nEmail: " + result.email + "\nPhone: " + result.phone +
+          "\nAmount: " + result.amountDisplay + "\nPayment ID: " + result.paymentId;
+        var waHref = WA_URL + "?text=" + encodeURIComponent(msg);
+
         $("[data-done-email]").textContent = result.email;
         var payIdEl = $("[data-done-payment-id]");
         if (payIdEl) payIdEl.textContent = result.paymentId;
         var waLink = $("[data-done-wa]");
-        if (waLink) {
-          var msg = "Hi GrowthX Tech! I just completed payment for AI Video Studio.\nName: " +
-            result.name + "\nEmail: " + result.email + "\nPhone: " + result.phone +
-            "\nAmount: " + result.amountDisplay + "\nPayment ID: " + result.paymentId;
-          waLink.href = WA_URL + "?text=" + encodeURIComponent(msg);
-        }
+        if (waLink) waLink.href = waHref;
+
         payStep.hidden = true;
         doneStep.hidden = false;
         try { sessionStorage.removeItem(STORE_KEY); } catch (e) {}
         busy(false);
         doneStep.scrollIntoView({ block: "center" });
+
+        // Fire Meta Pixel Purchase event before redirecting to WhatsApp
+        var hasPixel = !!(window.GX_PIXEL && window.GX_PIXEL.enabled && window.GX_PIXEL.track);
+        if (hasPixel) {
+          window.GX_PIXEL.track("Purchase", {
+            content_name: (C.brand && C.brand.fullName) || "GrowthX Tech AI Video Studio",
+            content_ids: ["ai-video-studio"],
+            content_type: "product",
+            num_items: 1,
+            value: result.amountRupees || 499,
+            currency: CURRENCY
+          }, result.paymentId);
+        }
+
+        // Redirect customer to WhatsApp with pre-filled payment details
+        if (window.location) {
+          if (hasPixel) {
+            setTimeout(function () { window.location.href = waHref; }, 350);
+          } else {
+            window.location.href = waHref;
+          }
+        }
       })
       .catch(function (err) {
         showError(err.message);

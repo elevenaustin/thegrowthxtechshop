@@ -13,11 +13,17 @@ window.GX_CONFIG = {
     company: "GrowthX Tech",
     product: "AI Video Studio",
     fullName: "GrowthX Tech AI Video Studio",
+    domain: "https://www.pendugpt.online",
     supportEmail: "",
     whatsapp: "+91 9530730233",
     whatsappNumber: "919530730233",
     whatsappUrl: "https://wa.me/919530730233"
   },
+
+  /* ---------- Meta Pixel (Facebook Ads Conversion Tracking) ---------- */
+  // Paste your Meta Pixel ID below (e.g. "1563776438570976") to enable
+  // automatic PageView, ViewContent, Lead, InitiateCheckout, AddPaymentInfo & Purchase tracking.
+  metaPixelId: "",
 
   /* ---------- Selling system ---------- */
   // Razorpay Standard Checkout configured with Pendugpt.shop live key.
