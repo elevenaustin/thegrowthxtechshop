@@ -109,10 +109,10 @@ window.GX_CONFIG = {
   // Main product demo and installation tutorial videos (mp4 or YouTube embed URL).
   // Hero demo (16:9 mp4 of the real product, with voiceover). When set, the hero
   // shows it with a play button and "Watch with sound" — no autoplay with sound.
-  demoVideo: "/assets/video/hero-demo.mp4",       // e.g. "/assets/video/hero-demo.mp4"
+  demoVideo: "/assets/video/hero-demo.mp4?v=20261220",       // e.g. "/assets/video/hero-demo.mp4"
   demoPoster: "/assets/video/hero-demo.jpg",      // e.g. "/assets/video/hero-demo.jpg"
   demoFoot: "setup → one line → finished video",
-  tutorialVideo: "/assets/video/how-to-use.mp4",
+  tutorialVideo: "/assets/video/how-to-use.mp4?v=20261220",
   tutorialPoster: "/assets/video/how-to-use.jpg",
   // Free items listed under the product on the order page (order.html).
   checkoutBonuses: [

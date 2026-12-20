@@ -329,6 +329,14 @@
     });
   }
 
+  function warmDemoVideo(vid) {
+    if (!vid || vid.getAttribute("src")) return;
+    var src = vid.getAttribute("data-src");
+    if (!src) return;
+    vid.preload = "auto";
+    vid.src = src;
+  }
+
   $$(".bz-demo").forEach(function (box) {
     var vid = $("video", box);
     var playBtn = $(".bz-dpl", box);
@@ -341,7 +349,7 @@
 
     playBtn.addEventListener("click", function () {
       muteAllOthers(vid);
-      if (!vid.getAttribute("src")) vid.src = vid.getAttribute("data-src");
+      warmDemoVideo(vid);
       vid.muted = false;
       vid.defaultMuted = false;
       vid.volume = 1;
@@ -366,6 +374,9 @@
 
     var poster = vid.getAttribute("data-poster");
     if (poster) vid.poster = poster;
+    if (box.id === "demo" && !reduced) {
+      setTimeout(function () { warmDemoVideo(vid); }, 150);
+    }
   });
 
   /* ===== PROOF REEL CARDS (#proof .bz-csg — TAP FOR SOUND) ===== */
@@ -429,7 +440,7 @@
       vid.setAttribute("playsinline", "");
       vid.setAttribute("disablepictureinpicture", "");
       vid.setAttribute("controlslist", "nodownload noremoteplayback");
-      vid.preload = cardObs && !reduced ? "none" : "metadata";
+      vid.preload = cardObs && !reduced ? "auto" : "metadata";
       var poster = card.getAttribute("data-poster");
       if (poster) vid.poster = poster;
       vid.src = src;
@@ -503,9 +514,19 @@
           initProofCards();
           gridObs.disconnect();
         }
-      }, { rootMargin: "300px 0px" });
+      }, { rootMargin: "700px 0px" });
       gridObs.observe(proofGrid);
     }
+
+    var warmObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && entry.target._dv) {
+          warmDemoVideo(entry.target._dv);
+          warmObs.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: "900px 0px" });
+    $$(".bz-demo", root).forEach(function (el) { warmObs.observe(el); });
   }
 
   /* ===== WHATSAPP REVIEW LIGHTBOX ===== */

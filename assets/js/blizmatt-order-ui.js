@@ -227,6 +227,18 @@
     vid.addEventListener("ended", resetOverlay);
     var poster = vid.getAttribute("data-poster");
     if (poster) vid.poster = poster;
+    if ("IntersectionObserver" in window) {
+      var warmObs = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) {
+          if (!vid.getAttribute("src")) {
+            vid.preload = "auto";
+            vid.src = vid.getAttribute("data-src");
+          }
+          warmObs.disconnect();
+        }
+      }, { rootMargin: "900px 0px" });
+      warmObs.observe(box);
+    }
   });
 
   /* ===== FAQ ACCORDION ===== */
